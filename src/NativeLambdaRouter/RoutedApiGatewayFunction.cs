@@ -313,11 +313,13 @@ public abstract class RoutedApiGatewayFunction
                 path = "/";
         }
 
-        context.Logger.LogInformation($"{GetType().Name}: {method} {path}");
+        // The access line never carries the raw path: path parameters can hold personal data or
+        // bearer-like tokens (an unsubscribe token, an e-mail address). It logs the route template.
 
         // Health check endpoint (always available without auth)
         if (IsHealthCheckPath(path))
         {
+            context.Logger.LogInformation($"{GetType().Name}: {method} (health check)");
             return CreateJsonResponse(HttpStatusCode.OK, GetHealthCheckResponse());
         }
 
@@ -329,10 +331,12 @@ public abstract class RoutedApiGatewayFunction
             var match = _routeMatcher.Match(method, path);
             if (match == null)
             {
+                context.Logger.LogInformation($"{GetType().Name}: {method} (no matching route)");
                 return CreateRouteNotFoundResponse(method, path, traceId);
             }
 
             matchedRoute = match.Route;
+            context.Logger.LogInformation($"{GetType().Name}: {method} {matchedRoute.Path}");
 
             // Build route context
             var routeContext = BuildRouteContext(request, match);
