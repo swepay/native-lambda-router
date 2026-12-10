@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.1] - 2026-12-10
+
+### Security
+
+- **The access line no longer logs the requested path.** `FunctionHandler` logged `"{Function}: {METHOD} {path}"` for every request, with the raw path. Path parameters can hold personal data or bearer-like tokens (an unsubscribe token that embeds the recipient address, an e-mail address in `/suppressions/{email}`), so anyone with read access to the logs could collect them. The line now carries the matched route template instead (`GET /v1/unsubscribe/{token}`); a request that matches no route logs `GET (no matching route)` and the health check logs `GET (health check)`. Found in native-mail-backend ([swepay/native-mail-backend#75](https://github.com/swepay/native-mail-backend/issues/75)).
+
+### Non-Breaking
+
+- No public API change. Only the text of the access log line changes; a log query that filtered on a concrete path must filter on the route template.
+
 ## [2.6.0] - 2026-11-25
 
 ### Added
