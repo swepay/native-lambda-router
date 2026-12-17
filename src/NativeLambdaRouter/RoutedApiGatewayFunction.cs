@@ -679,11 +679,9 @@ public abstract class RoutedApiGatewayFunction
             TooManyRequestsException t => new(
                 HttpStatusCode.TooManyRequests, ProblemTypes.TooManyRequests, "Too Many Requests",
                 t.Message, "Too many requests", t.Message, "Too many requests", null, t.RetryAfter),
-            // Unexpected fault: the problem document never echoes the exception message (LGPD).
-            // The legacy envelope keeps its historical behavior unchanged until 3.0.
             _ => new(
                 HttpStatusCode.InternalServerError, ProblemTypes.InternalError, "Internal Server Error",
-                InternalErrorDetail, "Internal server error", ex.Message, "Error"),
+                InternalErrorDetail, "Internal server error", InternalErrorDetail, "Error"),
         };
     }
 }

@@ -459,4 +459,20 @@ public sealed class ProblemDetailsTests
         envelope.ShouldNotBeNull();
         envelope.Error.ShouldBe("Unauthorized");
     }
+
+    [Fact]
+    public async Task Legacy_UnexpectedException_Returns500_WithoutLeakingMessage()
+    {
+        var function = LegacyFunction(new InvalidOperationException("connection string=secret"));
+
+        var response = await function.FunctionHandler(Request("/ping"), LambdaContext());
+
+        response.StatusCode.ShouldBe(500);
+        response.Headers.ShouldContainKeyAndValue("Content-Type", "application/json");
+        var envelope = JsonSerializer.Deserialize(response.Body, RouterJsonContext.Default.ErrorResponse);
+        envelope.ShouldNotBeNull();
+        envelope.Error.ShouldBe("Internal server error");
+        envelope.Details.ShouldBe(
+            "An unexpected error occurred. If it persists, contact support quoting the traceId.");
+    }
 }

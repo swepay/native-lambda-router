@@ -402,7 +402,7 @@ Built-in exception handling with automatic HTTP status codes:
 | `ConflictException` | 409 Conflict | `{ "error": "Conflict", "details": "..." }` |
 | `TooManyRequestsException` | 429 Too Many Requests | `{ "error": "Too many requests", "details": "..." }` + `Retry-After` |
 | `ProblemException` (and subclasses) | its own `Status` | `{ "error": "<Title>", "details": "..." }` |
-| Other exceptions | 500 Internal Server Error | `{ "error": "Internal server error", "details": "..." }` |
+| Other exceptions | 500 Internal Server Error | `{ "error": "Internal server error", "details": "..." }` — `details` is generic, **never** `ex.Message` |
 
 ### RFC 9457 `application/problem+json` (opt-in, Swepay GS-04)
 

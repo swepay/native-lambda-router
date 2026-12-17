@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.2] - 2026-12-16
+
+### Security
+
+- **The legacy envelope no longer echoes the exception message for unmapped (500) errors.** For an exception that does not match any of `ValidationException`, `NotFoundException`, `UnauthorizedException`, `ForbiddenException`, `ConflictException`, `TooManyRequestsException` or `ProblemException`, the legacy `{error, details}` envelope put `ex.Message` in `details`, while the `application/problem+json` document for the same exception already used a fixed, generic `detail` (GS-04). `details` now carries that same fixed text ("An unexpected error occurred. If it persists, contact support quoting the traceId."), and the original message is still written to the function log, unchanged. None of the mapped exception types above change. This anticipates, ahead of 3.0, the "legacy envelope keeps its historical `details: ex.Message` until 3.0" note from 2.4.0. A consumer that read `details` on an unmapped 500 to recover the original message must now throw a mapped exception (e.g. `ConflictException`, `NotFoundException`) or a `ProblemException` carrying that message instead of an untyped exception. Found during the SWP-154 security review of native-passkey-backend; no known exploit trigger, informational severity.
+
 ## [2.6.1] - 2026-12-10
 
 ### Security

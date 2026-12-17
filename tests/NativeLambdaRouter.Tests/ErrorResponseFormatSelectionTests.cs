@@ -278,17 +278,22 @@ public sealed class ErrorResponseFormatSelectionTests
     }
 
     [Fact]
-    public async Task UnexpectedException_OutsideSelectedPrefix_KeepsLegacyEnvelope_WithMessage()
+    public async Task UnexpectedException_OutsideSelectedPrefix_KeepsLegacyEnvelope_WithoutMessage()
     {
-        // Documents the pre-existing (2.4.0+) behavior of the legacy envelope: it still echoes
-        // ex.Message in `details` until 3.0 — unchanged by this feature.
-        var function = new MixedFormatFunction { ToThrow = new InvalidOperationException("boom") };
+        var function = new MixedFormatFunction
+        {
+            ToThrow = new InvalidOperationException("connection string=secret")
+        };
 
         var response = await function.FunctionHandler(Request("/oauth/token"), LambdaContext());
 
         response.StatusCode.ShouldBe(500);
         response.Headers.ShouldContainKeyAndValue("Content-Type", "application/json");
-        response.Body.ShouldBe("{\"error\":\"Internal server error\",\"details\":\"boom\"}");
+        var envelope = JsonSerializer.Deserialize(response.Body, RouterJsonContext.Default.ErrorResponse);
+        envelope.ShouldNotBeNull();
+        envelope.Error.ShouldBe("Internal server error");
+        envelope.Details.ShouldBe(
+            "An unexpected error occurred. If it persists, contact support quoting the traceId.");
     }
 
     // --- the selector is consulted exactly once per error, never more ---
